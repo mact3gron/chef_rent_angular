@@ -1,0 +1,250 @@
+<div class="container py-5">
+
+  <h1 class="text-center fw-bold mb-4">
+    Foglalás szerkesztése
+  </h1>
+
+  @if (loading()) {
+
+    <div class="text-center py-5">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">Betöltés...</span>
+      </div>
+
+      <p class="mt-3">Foglalás betöltése...</p>
+    </div>
+
+  } @else if (errorMessage()) {
+
+    <div class="alert alert-danger text-center">
+      <p>{{ errorMessage() }}</p>
+
+      <button
+        class="btn btn-danger me-2"
+        (click)="loadBooking()">
+        Újrapróbálkozás
+      </button>
+
+      <a routerLink="/bookings" class="btn btn-secondary">
+        Vissza
+      </a>
+    </div>
+
+  } @else if (booking(); as currentBooking) {
+
+    <div class="row justify-content-center">
+
+      <div class="col-12 col-md-9 col-lg-7">
+
+        <div class="card shadow-sm">
+
+          <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Foglalás adatai</h4>
+          </div>
+
+          <div class="card-body">
+
+            <div class="chef-info mb-4">
+
+              <h4 class="fw-bold">
+                {{ currentBooking.chefName }}
+              </h4>
+
+              <p>
+                Alapdíj:
+                <strong>
+                  {{ baseFee() | number:'1.0-2' }} egység
+                </strong>
+              </p>
+
+              <p>
+                Napidíj:
+                <strong>
+                  {{ dailyRate() | number:'1.0-2' }} egység
+                </strong>
+              </p>
+
+            </div>
+
+            <form
+              [formGroup]="bookingForm"
+              (ngSubmit)="saveBooking()">
+
+              <!-- Foglaló neve -->
+              <div class="mb-4">
+
+                <label for="customerName" class="form-label">
+                  Foglaló neve
+                </label>
+
+                <input
+                  type="text"
+                  id="customerName"
+                  class="form-control"
+                  formControlName="customerName"
+                  placeholder="Például Teszt Elek"
+                  [class.is-invalid]="
+                    bookingForm.controls.customerName.invalid &&
+                    bookingForm.controls.customerName.touched
+                  ">
+
+                @if (
+                  bookingForm.controls.customerName.touched &&
+                  bookingForm.controls.customerName.invalid
+                ) {
+
+                  <div class="text-danger mt-2">
+
+                    @if (bookingForm.controls.customerName.hasError('required')) {
+                      A név megadása kötelező!
+                    } @else {
+                      A név legalább 2 karakter legyen!
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+              <!-- Napok száma -->
+              <div class="mb-4">
+
+                <label for="days" class="form-label">
+                  Bérlés időtartama
+                </label>
+
+                <input
+                  type="number"
+                  id="days"
+                  class="form-control"
+                  formControlName="days"
+                  min="1"
+                  max="30"
+                  step="1"
+                  [class.is-invalid]="
+                    bookingForm.controls.days.invalid &&
+                    bookingForm.controls.days.touched
+                  ">
+
+                <div class="form-text">
+                  Minimum 1, maximum 30 nap.
+                </div>
+
+                @if (
+                  bookingForm.controls.days.touched &&
+                  bookingForm.controls.days.invalid
+                ) {
+
+                  <div class="text-danger mt-2">
+
+                    @if (bookingForm.controls.days.hasError('required')) {
+                      A napok számának megadása kötelező!
+                    } @else if (bookingForm.controls.days.hasError('min')) {
+                      Legalább 1 napot meg kell adni!
+                    } @else if (bookingForm.controls.days.hasError('max')) {
+                      Legfeljebb 30 napot adhatsz meg!
+                    } @else if (bookingForm.controls.days.hasError('notInteger')) {
+                      Csak egész számot adhatsz meg!
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+              <!-- Foglalás állapota -->
+              <div class="mb-4">
+
+                <label for="status" class="form-label">
+                  Foglalás állapota
+                </label>
+
+                <select
+                  id="status"
+                  class="form-select"
+                  formControlName="status">
+
+                  <option value="pending">
+                    Függőben
+                  </option>
+
+                  <option value="confirmed">
+                    Megerősítve
+                  </option>
+
+                  <option value="cancelled">
+                    Lemondva
+                  </option>
+
+                </select>
+
+              </div>
+
+              <!-- Bérleti díj -->
+              <div class="price-box mb-4">
+
+                <h5>Teljes bérleti díj</h5>
+
+                @if (bookingForm.controls.days.valid) {
+
+                  <div class="price">
+                    {{ totalPrice | number:'1.0-2' }} egység
+                  </div>
+
+                } @else {
+
+                  <p class="text-danger mb-0">
+                    Adj meg érvényes napot!
+                  </p>
+
+                }
+
+              </div>
+
+              @if (saveError()) {
+                <div class="alert alert-danger">
+                  {{ saveError() }}
+                </div>
+              }
+
+              <!-- Műveletek -->
+              <div class="d-flex gap-3">
+
+                <button
+                  type="submit"
+                  class="btn btn-success flex-fill"
+                  [disabled]="bookingForm.invalid || saving()">
+
+                  @if (saving()) {
+                    Mentés folyamatban...
+                  } @else {
+                    Módosítás mentése
+                  }
+
+                </button>
+
+                @if (!saving()) {
+                  <a
+                    routerLink="/bookings"
+                    class="btn btn-outline-secondary flex-fill">
+                    Mégse
+                  </a>
+                }
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

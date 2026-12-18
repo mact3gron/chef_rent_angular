@@ -4,6 +4,7 @@ export interface Booking {
   id?: string;
   chefId: number;
   chefName: string;
+  customerName?: string;
   days: number;
   dailyRate?: number;
   baseFee?: number;

@@ -1,13 +1,9 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: #f5f6f8;
+}
+
 main {
-    min-height: 20vh;
-    padding-top: 20px;
-}
-
-h1 {
-    font-weight: 700;
-    color: #212529;
-}
-
-p {
-    color: #5555;
+  min-height: calc(100vh - 75px);
 }

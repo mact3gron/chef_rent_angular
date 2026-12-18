@@ -1,10 +1,68 @@
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="#">
-            ChefRent
-        </a>
-        <span class="navbar-text text-white">
-           Szakácsok bérlése
-        </span>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+
+    <!-- Alkalmazás neve -->
+    <a class="navbar-brand"
+       routerLink="/chefs"
+       (click)="closeMenu()">
+      Chef<span>Rent</span>
+    </a>
+
+    <!-- Mobilmenü -->
+    <button
+      class="navbar-toggler"
+      type="button"
+      aria-label="Navigációs menü"
+      aria-controls="navbarMenu"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()">
+
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigáció -->
+    <div
+      class="collapse navbar-collapse"
+      id="navbarMenu"
+      [class.show]="menuOpen()">
+
+      <ul class="navbar-nav ms-auto">
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/chefs"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Szakácsok
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/bookings"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Foglalások
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu()">
+            Statisztika
+          </a>
+        </li>
+
+      </ul>
     </div>
+
+  </div>
 </nav>

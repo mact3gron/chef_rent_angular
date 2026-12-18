@@ -1,0 +1,78 @@
+.card {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px;
+}
+
+.stat-card {
+  background-color: white;
+  transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+}
+
+.stat-card .card-body {
+  padding: 25px 15px;
+}
+
+.stat-card h5 {
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.stat-number {
+  font-size: 40px;
+  font-weight: bold;
+}
+
+.total-card {
+  border-left: 5px solid #0d6efd;
+}
+
+.active-card {
+  border-left: 5px solid #198754;
+}
+
+.cancelled-card {
+  border-left: 5px solid #dc3545;
+}
+
+.revenue-card {
+  border-left: 5px solid #ffc107;
+}
+
+.revenue-text {
+  color: #806000;
+}
+
+.revenue-number {
+  font-size: 32px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.table th,
+.table td {
+  padding: 15px;
+  vertical-align: middle;
+}
+
+.btn {
+  border-radius: 8px;
+  min-height: 42px;
+}
+
+@media (max-width: 768px) {
+  .stat-number {
+    font-size: 32px;
+  }
+
+  .revenue-number {
+    font-size: 28px;
+  }
+}
