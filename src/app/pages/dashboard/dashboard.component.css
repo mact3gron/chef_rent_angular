@@ -4,8 +4,14 @@
 }
 
 .card-header {
-  padding: 18px;
+  padding: 20px;
 }
+
+.card-body {
+  padding: 24px;
+}
+
+/* Statisztikai kártyák */
 
 .stat-card {
   background-color: white;
@@ -50,10 +56,48 @@
   color: #806000;
 }
 
+.pending-text {
+  color: #806000;
+}
+
 .revenue-number {
   font-size: 32px;
   font-weight: bold;
   overflow-wrap: anywhere;
+}
+
+/* További összesítések */
+
+.summary-number {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* Legnépszerűbb szakács */
+
+.top-chef-card {
+  background-color: #fff9e6;
+  border: 1px solid #ffda6a;
+}
+
+.top-chef-name {
+  font-size: 24px;
+  font-weight: bold;
+  color: #806000;
+  margin: 12px 0;
+}
+
+/* Táblázatok */
+
+.table-responsive {
+  border-radius: 10px;
+  border: 1px solid #dee2e6;
+}
+
+.table {
+  margin-bottom: 0;
 }
 
 .table th,
@@ -62,17 +106,88 @@
   vertical-align: middle;
 }
 
-.btn {
-  border-radius: 8px;
-  min-height: 42px;
+.table th {
+  white-space: nowrap;
 }
 
+/* Népszerűségi ranglista */
+
+.rank {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.popularity-column {
+  min-width: 180px;
+}
+
+.progress {
+  height: 14px;
+  background-color: #e9ecef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+.percentage {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  color: #198754;
+}
+
+/* Gombok */
+
+.btn {
+  border-radius: 8px;
+  min-height: 45px;
+  padding: 10px 18px;
+  font-weight: 500;
+}
+
+.alert {
+  border-radius: 10px;
+}
+
+/* Mobilnézet */
+
 @media (max-width: 768px) {
+  .card-body {
+    padding: 15px;
+  }
+
   .stat-number {
     font-size: 32px;
   }
 
   .revenue-number {
     font-size: 28px;
+  }
+
+  .summary-number {
+    font-size: 23px;
+  }
+
+  .top-chef-name {
+    font-size: 21px;
+  }
+
+  .table {
+    font-size: 14px;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px;
+  }
+
+  .popularity-column {
+    min-width: 140px;
   }
 }

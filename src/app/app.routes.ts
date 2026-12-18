@@ -3,6 +3,7 @@ import { ChefsComponent } from './chefs/chefs.component';
 import { BookingsComponent } from './bookings/bookings.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { BookingEditComponent } from './pages/booking-edit/booking-edit.component';
+import { BookingDetailsComponent } from './pages/booking-details/booking-details.component';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,11 @@ export const routes: Routes = [
     path: 'bookings',
     component: BookingsComponent,
     title: 'ChefRent - Foglalások'
+  },
+  {
+    path: 'bookings/:id/details',
+    component: BookingDetailsComponent,
+    title: 'ChefRent - Foglalás részletei'
   },
   {
     path: 'bookings/:id',
