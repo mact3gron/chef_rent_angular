@@ -1,0 +1,384 @@
+/* Alapbeállítások */
+:host {
+  display: block;
+  background-color: #f5f6f8;
+  padding: 1px 0 40px;
+}
+
+/* Címsorok */
+h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #212529;
+}
+
+h3 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+h4 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+h5 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Kártyák */
+.card {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+/* Statisztikai kártyák */
+.stat-card {
+  background-color: #ffffff;
+  border-width: 1px;
+  border-left-width: 5px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.stat-card h2 {
+  font-size: 38px;
+  font-weight: 700;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.stat-card h5 {
+  margin-bottom: 10px;
+}
+
+.border-primary h2 {
+  color: #0d6efd;
+}
+
+.border-warning h2 {
+  color: #997404;
+}
+
+.border-success h2 {
+  color: #198754;
+}
+
+.border-danger h2 {
+  color: #dc3545;
+}
+
+/* Foglalások kezelése */
+.booking-card {
+  border: none;
+  background-color: #ffffff;
+}
+
+.booking-card .card-header {
+  padding: 18px 22px;
+  border-bottom: none;
+}
+
+.booking-card .card-body {
+  padding: 25px;
+}
+
+/* Szűrők */
+.form-label {
+  font-weight: 600;
+  color: #343a40;
+}
+
+.form-select {
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  padding: 10px 35px 10px 12px;
+}
+
+.form-select:focus,
+.form-control:focus {
+  border-color: #198754;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.15);
+}
+
+/* Táblázat */
+.table-responsive {
+  border-radius: 10px;
+  border: 1px solid #dee2e6;
+}
+
+.table {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.table thead th {
+  padding: 15px 12px;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 15px 12px;
+  vertical-align: middle;
+}
+
+.table tbody td:first-child {
+  font-weight: 700;
+  color: #495057;
+}
+
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table-hover {
+  --bs-table-hover-bg: #edf7f0;
+}
+
+.table-striped {
+  --bs-table-striped-bg: #f8f9fa;
+}
+
+/* Napok szerkesztése */
+.days-group {
+  min-width: 145px;
+  max-width: 170px;
+}
+
+.days-group input {
+  min-width: 65px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.days-group .btn {
+  padding: 7px 12px;
+}
+
+/* Állapotjelzők */
+.badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+
+.badge.bg-success {
+  background-color: #198754 !important;
+}
+
+.badge.bg-warning {
+  background-color: #ffc107 !important;
+}
+
+.badge.bg-danger {
+  background-color: #dc3545 !important;
+}
+
+/* Műveleti gombok */
+.action-buttons {
+  min-width: 210px;
+}
+
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 10px 15px;
+  transition: background-color 0.2s ease,
+              color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.btn-sm {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-outline-success:hover {
+  background-color: #198754;
+  color: white;
+}
+
+.btn-outline-warning {
+  color: #856404;
+  border-color: #d6a300;
+}
+
+.btn-outline-warning:hover {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #6c757d;
+  color: white;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  border-color: #dc3545;
+}
+
+.btn-danger:hover {
+  background-color: #bb2d3b;
+  border-color: #bb2d3b;
+}
+
+.btn-primary:hover {
+  background-color: #0b5ed7;
+  border-color: #0b5ed7;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Visszajelzések */
+.alert {
+  border-radius: 10px;
+  animation: fadeIn 0.3s ease;
+}
+
+.alert-success {
+  background-color: #d1e7dd;
+  color: #0f5132;
+  border-color: #badbcc;
+}
+
+.alert-danger {
+  background-color: #f8d7da;
+  color: #842029;
+  border-color: #f5c2c7;
+}
+
+.alert-info {
+  background-color: #cff4fc;
+  color: #055160;
+  border-color: #b6effb;
+}
+
+/* Betöltés */
+.spinner-border {
+  vertical-align: middle;
+}
+
+/* Animáció */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tablet nézet */
+@media (max-width: 992px) {
+  .stat-card h2 {
+    font-size: 32px;
+  }
+
+  .stat-card h5 {
+    font-size: 16px;
+  }
+
+  .booking-card .card-body {
+    padding: 18px;
+  }
+
+  .table {
+    font-size: 13px;
+  }
+}
+
+/* Mobilnézet */
+@media (max-width: 768px) {
+  h2 {
+    font-size: 26px;
+  }
+
+  h3 {
+    font-size: 22px;
+  }
+
+  h4 {
+    font-size: 19px;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+
+  .booking-card .card-body {
+    padding: 12px;
+  }
+
+  .booking-card .card-header {
+    padding: 15px;
+  }
+
+  .stat-card h2 {
+    font-size: 30px;
+  }
+
+  .table thead th,
+  .table tbody td {
+    padding: 10px;
+  }
+
+  .badge {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .btn {
+    font-size: 14px;
+  }
+
+  .btn-sm {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+
+  .action-buttons {
+    min-width: 180px;
+  }
+
+  .days-group {
+    min-width: 135px;
+  }
+}
+
+/* Akadálymentesítés */
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .btn,
+  .alert {
+    transition: none;
+    animation: none;
+  }
+
+  .stat-card:hover,
+  .btn:hover {
+    transform: none;
+  }
+}

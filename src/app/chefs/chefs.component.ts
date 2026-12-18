@@ -1,20 +1,23 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ChefService } from '../services/chef.service';
 import { BookingService } from '../services/booking.service';
+import { BookingsComponent } from '../bookings/bookings.component';
 import { Chef } from '../models/chef';
 import { Booking } from '../booking';
 
 @Component({
   selector: 'app-chefs',
   standalone: true,
-  imports: [DatePipe],
+  imports: [BookingsComponent],
   templateUrl: './chefs.component.html',
   styleUrl: './chefs.component.css'
 })
 export class ChefsComponent {
   private chefService = inject(ChefService);
   private bookingService = inject(BookingService);
+
+  // Foglalások komponens
+  bookingsComponent = viewChild(BookingsComponent);
 
   // Szakácsok
   chefs = signal<Chef[]>([]);
@@ -26,12 +29,10 @@ export class ChefsComponent {
   selectedCuisine = signal('all');
   sortOrder = signal('name');
 
-  // Foglalások
-  bookings = signal<Booking[]>([]);
+  // Foglalás
   selectedChef = signal<Chef | null>(null);
   days = signal(1);
   saving = signal(false);
-  bookingsLoading = signal(false);
 
   // Visszajelzések
   successMessage = signal('');
@@ -39,11 +40,13 @@ export class ChefsComponent {
 
   constructor() {
     this.loadChefs();
-    this.loadBookings();
   }
 
   // Szakácsok betöltése
   loadChefs() {
+    this.loading.set(true);
+    this.error.set(false);
+
     this.chefService.getChefs().subscribe({
       next: (data) => {
         this.chefs.set(data);
@@ -102,8 +105,7 @@ export class ChefsComponent {
 
     this.selectedChef.set(chef);
     this.days.set(1);
-    this.successMessage.set('');
-    this.errorMessage.set('');
+    this.clearMessages();
   }
 
   // Napok számának ellenőrzése
@@ -117,7 +119,7 @@ export class ChefsComponent {
 
     if (!chef || !this.validDays()) return 0;
 
-    return chef.base_fee + chef.daily_rate * this.days();
+    return Number(chef.base_fee) + Number(chef.daily_rate) * this.days();
   });
 
   // Foglalás megszakítása
@@ -126,31 +128,43 @@ export class ChefsComponent {
     this.days.set(1);
   }
 
-  // Foglalás mentése
+  // Új foglalás mentése
   async saveBooking() {
     const chef = this.selectedChef();
 
-    if (!chef || !this.validDays() || this.saving() || this.bookingsLoading()) {
+    if (!chef || !this.validDays() || this.saving()) {
+      return;
+    }
+
+    this.clearMessages();
+
+    if (!Number.isFinite(this.totalPrice())) {
+      this.errorMessage.set('A bérleti díj nem számítható ki.');
       return;
     }
 
     this.saving.set(true);
-    this.successMessage.set('');
-    this.errorMessage.set('');
 
     const booking: Booking = {
       chefId: chef.id,
       chefName: chef.name,
       days: this.days(),
+      dailyRate: Number(chef.daily_rate),
+      baseFee: Number(chef.base_fee),
       totalPrice: this.totalPrice(),
+      status: 'pending',
       createdAt: new Date().toISOString()
     };
 
     try {
       await this.bookingService.saveBooking(booking);
-      this.successMessage.set('Sikeres foglalás!');
+
+      this.successMessage.set('A foglalás sikeresen megtörtént!');
       this.cancelBooking();
-      await this.loadBookings();
+
+      // Foglalások automatikus frissítése
+      await this.bookingsComponent()?.loadBookings();
+
     } catch (error) {
       console.error('Mentési hiba:', error);
       this.errorMessage.set('A foglalás mentése sikertelen!');
@@ -159,19 +173,9 @@ export class ChefsComponent {
     }
   }
 
-  // Mentett foglalások lekérdezése
-  async loadBookings() {
-    this.bookingsLoading.set(true);
+  // Üzenetek törlése
+  clearMessages() {
+    this.successMessage.set('');
     this.errorMessage.set('');
-
-    try {
-      const data = await this.bookingService.getBookings();
-      this.bookings.set(data);
-    } catch (error) {
-      console.error('Lekérdezési hiba:', error);
-      this.errorMessage.set('A foglalások betöltése sikertelen!');
-    } finally {
-      this.bookingsLoading.set(false);
-    }
   }
 }
