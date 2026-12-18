@@ -1,23 +1,78 @@
-KülkerGimnázium 
+# ChefRent II. – Szakácsbérlő alkalmazás
 
-Beadandó Házi feladat!
+Külker Gimnázium – Angular beadandó feladat
 
-ChefRent – Szakácsbérlő alkalmazás
-Angular 22-ben készült, reszponzív gyakorlóprojekt, amely egy Firebase REST API-ról tölti le a bérelhető szakácsok adatait, és Bootstrap-kártyákon jeleníti meg őket.
-Funkciók
-- Szakácsok lekérése Firebase Realtime Database-ből HTTP GET kéréssel
-- Kép, név, konyhatípus, leírás, alapdíj és napidíj megjelenítése
-- Reszponzív kártyák (mobilon 1, közepes kijelzőn 2, nagy kijelzőn 3 oszlop)
-- + Bérel gomb: a kiválasztott szakács nevét felugró üzenetben jeleníti meg
-- Betöltési állapot és hibaüzenet kezelése
-Felhasznált technológiák
-Angular 22 · TypeScript · HTML · CSS · Bootstrap 5 · Angular HttpClient · Signals · Firebase REST API
-Futtatás helyben
+Az első ChefRent feladat továbbfejlesztett változata.
+A korábbi szakácslistát kereséssel, szűréssel, rendezéssel
+és foglalási lehetőséggel egészítettem ki.
+
+## Funkciók
+
+- Szakácsok listázása
+- Név szerinti keresés
+- Konyhatípus szerinti szűrés
+- Napidíj szerinti növekvő és csökkenő rendezés
+- Szűrők alaphelyzetbe állítása
+- Szakács kiválasztása
+- Bérlési napok megadása
+- Teljes bérleti díj kiszámítása
+- Foglalások mentése és visszaolvasása
+- Mentett foglalások megjelenítése táblázatban
+- Hibaüzenetek és visszajelzések kezelése
+
+## Felhasznált technológiák
+
+- Angular 22
+- TypeScript
+- HTML
+- CSS
+- Bootstrap 5
+- Firebase Realtime Database
+- Firebase Authentication
+
+## Adatbázis
+
+A szakácsok adatait a tanár által biztosított Firebase
+adatbázisból kérdezem le.
+
+A foglalások tárolásához létrehoztam egy saját Firebase
+Realtime Database adatbázist.
+
+A felhasználók azonosítása névtelen hitelesítéssel történik,
+így nincs szükség külön regisztrációra és bejelentkezési
+felületre.
+
+A foglalások felhasználói azonosító szerint kerülnek tárolásra.
+
+## Bérleti díj számítása
+
+Teljes díj = alapdíj + napidíj × napok száma
+
+Például:
+
+245 + 175 × 3 = 770 egység
+
+A bérléshez legalább egy egész napot kell megadni.
+
+## Telepítés
+
+A projekt futtatásához megfelelő Node.js és npm szükséges.
+
+```bash
+git clone -b chefrent-2 https://github.com/mact3gron/chef_rent_angular.git
+cd chef_rent_angular
 npm install
-ng serve -o
-Az alkalmazás alapértelmezetten a http://localhost:4200 címen érhető el.
-Adatforrás
-Firebase – chefs.json
-Megjegyzés: A „+ Bérel” gomb jelenleg csak visszajelzést ad; nem rögzít valódi foglalást.
+npx ng serve -o
+```
 
-Oktatási célú Angular-gyakorlófeladat.
+Az alkalmazás alapértelmezett elérhetősége:
+
+http://localhost:4200
+
+## Korábbi feladat
+
+- [ChefRent I.](https://github.com/mact3gron/chef_rent_angular/tree/chefrent-1)
+
+## Készítette
+
+Farkas Tamás
