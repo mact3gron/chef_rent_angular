@@ -134,7 +134,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  min-width: 190px;
+  min-width: 220px;
 }
 
 .btn {
@@ -147,6 +147,17 @@
   min-height: 32px;
   padding: 5px 10px;
   font-size: 13px;
+}
+
+.btn-info {
+  background-color: #0dcaf0;
+  border-color: #0dcaf0;
+  color: #212529;
+}
+
+.btn-info:hover {
+  background-color: #31d2f2;
+  border-color: #25cff2;
 }
 
 .btn:disabled {

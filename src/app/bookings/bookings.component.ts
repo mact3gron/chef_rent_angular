@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Booking, BookingStatus } from '../booking';
 import { BookingService } from '../services/booking.service';
 
@@ -13,6 +13,7 @@ import { BookingService } from '../services/booking.service';
 })
 export class BookingsComponent {
   private bookingService = inject(BookingService);
+  private router = inject(Router);
 
   bookings = signal<Booking[]>([]);
   loading = signal(true);
@@ -28,6 +29,13 @@ export class BookingsComponent {
   errorMessage = signal('');
 
   constructor() {
+    const navigation = this.router.currentNavigation();
+    const message = navigation?.extras.state?.['successMessage'];
+
+    if (typeof message === 'string') {
+      this.successMessage.set(message);
+    }
+
     this.loadBookings();
   }
 
@@ -50,13 +58,15 @@ export class BookingsComponent {
     } catch (error) {
       console.error('Betöltési hiba:', error);
       this.error.set(true);
-      this.errorMessage.set('A foglalások betöltése sikertelen.');
+      this.errorMessage.set(
+        'Nem sikerült betölteni a foglalásokat.'
+      );
     } finally {
       this.loading.set(false);
     }
   }
 
-  // Keresés név és állapot alapján
+  // Keresés és állapotszűrés
   filteredBookings = computed(() => {
     const text = this.searchText().trim().toLowerCase();
     const filter = this.selectedStatus();
@@ -84,12 +94,12 @@ export class BookingsComponent {
     );
   });
 
-  // Szűrt foglalások darabszáma
+  // Találatok száma
   bookingCount = computed(() => {
     return this.filteredBookings().length;
   });
 
-  // Szűrt foglalások összértéke
+  // Találatok összértéke
   bookingTotal = computed(() => {
     return this.filteredBookings().reduce(
       (sum, booking) => sum + Number(booking.totalPrice ?? 0),
@@ -151,15 +161,31 @@ export class BookingsComponent {
     }
   }
 
+  // Üzenetek törlése
+  clearMessages() {
+    this.successMessage.set('');
+    this.errorMessage.set('');
+  }
+
   // Állapot módosítása
   async updateStatus(booking: Booking, status: BookingStatus) {
     if (!booking.id || this.saving()) {
       return;
     }
 
+    // Lemondás megerősítése
+    if (status === 'cancelled') {
+      const confirmed = confirm(
+        `Biztosan lemondod ${booking.chefName} foglalását?`
+      );
+
+      if (!confirmed) {
+        return;
+      }
+    }
+
     this.saving.set(true);
-    this.successMessage.set('');
-    this.errorMessage.set('');
+    this.clearMessages();
 
     try {
       await this.bookingService.updateBooking(booking.id, {
@@ -174,11 +200,31 @@ export class BookingsComponent {
         )
       );
 
-      this.successMessage.set('A foglalás állapota megváltozott.');
+      switch (status) {
+        case 'confirmed':
+          this.successMessage.set(
+            'A foglalás sikeresen megerősítve.'
+          );
+          break;
+
+        case 'cancelled':
+          this.successMessage.set(
+            'A foglalás sikeresen lemondva.'
+          );
+          break;
+
+        case 'pending':
+          this.successMessage.set(
+            'A foglalás visszaállítása sikeres.'
+          );
+          break;
+      }
 
     } catch (error) {
       console.error('Módosítási hiba:', error);
-      this.errorMessage.set('Az állapot módosítása sikertelen.');
+      this.errorMessage.set(
+        'Nem sikerült módosítani a foglalás állapotát.'
+      );
     } finally {
       this.saving.set(false);
     }
@@ -191,7 +237,8 @@ export class BookingsComponent {
     }
 
     const confirmed = confirm(
-      `Biztosan törlöd ${booking.chefName} foglalását?`
+      `Biztosan törlöd ${booking.chefName} foglalását?\n` +
+      'A törlés nem vonható vissza.'
     );
 
     if (!confirmed) {
@@ -199,8 +246,7 @@ export class BookingsComponent {
     }
 
     this.saving.set(true);
-    this.successMessage.set('');
-    this.errorMessage.set('');
+    this.clearMessages();
 
     try {
       await this.bookingService.deleteBooking(booking.id);
@@ -209,11 +255,15 @@ export class BookingsComponent {
         bookings.filter(item => item.id !== booking.id)
       );
 
-      this.successMessage.set('A foglalás törölve lett.');
+      this.successMessage.set(
+        'A foglalás sikeresen törölve.'
+      );
 
     } catch (error) {
       console.error('Törlési hiba:', error);
-      this.errorMessage.set('A foglalás törlése sikertelen.');
+      this.errorMessage.set(
+        'Nem sikerült törölni a foglalást.'
+      );
     } finally {
       this.saving.set(false);
     }
@@ -223,7 +273,6 @@ export class BookingsComponent {
   private csvCell(value: unknown): string {
     let text = String(value ?? '');
 
-    // Képletként értelmezhető szövegek kezelése
     if (/^\s*[=+@-]/.test(text)) {
       text = "'" + text;
     }
@@ -243,7 +292,6 @@ export class BookingsComponent {
 
     const header = [
       'Szakács neve',
-      'Foglaló neve',
       'Állapot',
       'Napok',
       'Összeg',
@@ -252,7 +300,6 @@ export class BookingsComponent {
 
     const rows = items.map(booking => [
       booking.chefName,
-      booking.customerName ?? '',
       this.getStatusText(booking.status),
       booking.days,
       booking.totalPrice,

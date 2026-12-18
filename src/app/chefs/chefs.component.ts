@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   AbstractControl,
   FormBuilder,
@@ -24,6 +24,7 @@ import { Booking } from '../booking';
 export class ChefsComponent {
   private chefService = inject(ChefService);
   private bookingService = inject(BookingService);
+  private router = inject(Router);
   private fb = inject(FormBuilder);
 
   // Kedvencek
@@ -106,7 +107,7 @@ export class ChefsComponent {
     });
   }
 
-  // Kedvencek szűrésének kapcsolása
+  // Kedvencek szűrése
   toggleFilter() {
     this.showFavoritesOnly.update(value => !value);
   }
@@ -172,7 +173,7 @@ export class ChefsComponent {
     this.clearMessages();
   }
 
-  // Teljes bérleti díj
+  // Teljes bérleti díj kiszámítása
   get totalPrice(): number {
     const chef = this.selectedChef();
     const days = this.bookingForm.controls.days.value;
@@ -199,25 +200,44 @@ export class ChefsComponent {
   async saveBooking() {
     const chef = this.selectedChef();
 
+    // Dupla kattintás elleni védelem
+    if (this.saving() || !chef) {
+      return;
+    }
+
+    // Űrlap ellenőrzése
     if (this.bookingForm.invalid) {
       this.bookingForm.markAllAsTouched();
       return;
     }
 
-    if (!chef || this.saving()) {
+    this.clearMessages();
+
+    const formData = this.bookingForm.getRawValue();
+
+    // Napok számának ellenőrzése
+    if (
+      !Number.isInteger(formData.days) ||
+      formData.days < 1 ||
+      formData.days > 30
+    ) {
+      this.errorMessage.set(
+        'A bérlés időtartama 1 és 30 nap között lehet.'
+      );
+
       return;
     }
 
-    this.clearMessages();
+    // Bérleti díj ellenőrzése
+    if (!Number.isFinite(this.totalPrice) || this.totalPrice < 0) {
+      this.errorMessage.set(
+        'A bérleti díj nem számítható ki.'
+      );
 
-    if (!Number.isFinite(this.totalPrice)) {
-      this.errorMessage.set('A bérleti díj nem számítható ki.');
       return;
     }
 
     this.saving.set(true);
-
-    const formData = this.bookingForm.getRawValue();
 
     const booking: Booking = {
       chefId: chef.id,
@@ -231,18 +251,37 @@ export class ChefsComponent {
       createdAt: new Date().toISOString()
     };
 
+    // Mentés Firebase adatbázisba
     try {
       await this.bookingService.saveBooking(booking);
 
-      this.successMessage.set(
-        `${chef.name} foglalása sikeresen megtörtént!`
-      );
-
-      this.cancelBooking();
-
     } catch (error) {
       console.error('Mentési hiba:', error);
-      this.errorMessage.set('A foglalás mentése sikertelen.');
+
+      this.errorMessage.set(
+        'A foglalás mentése sikertelen. Próbáld újra!'
+      );
+
+      this.saving.set(false);
+      return;
+    }
+
+    const message =
+      `${chef.name} foglalása sikeresen megtörtént!`;
+
+    this.cancelBooking();
+    this.successMessage.set(message);
+
+    // Átirányítás a foglalásokhoz
+    try {
+      await this.router.navigate(['/bookings'], {
+        state: {
+          successMessage: message
+        }
+      });
+
+    } catch (error) {
+      console.error('Átirányítási hiba:', error);
     } finally {
       this.saving.set(false);
     }
