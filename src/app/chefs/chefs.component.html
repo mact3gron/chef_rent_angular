@@ -6,7 +6,6 @@
 
   <!-- Sikeres foglalás -->
   @if (successMessage()) {
-
     <div class="alert alert-success alert-dismissible">
 
       <strong>{{ successMessage() }}</strong>
@@ -23,7 +22,6 @@
       </button>
 
     </div>
-
   }
 
   <!-- Betöltés -->
@@ -66,7 +64,7 @@
 
         <div class="row g-3 align-items-end">
 
-          <!-- Keresés név alapján -->
+          <!-- Keresés -->
           <div class="col-12 col-md-4">
 
             <label for="search" class="form-label">
@@ -126,17 +124,9 @@
               (change)="sortOrder.set(sort.value)"
               #sort>
 
-              <option value="name">
-                Név szerint
-              </option>
-
-              <option value="asc">
-                Napidíj növekvő
-              </option>
-
-              <option value="desc">
-                Napidíj csökkenő
-              </option>
+              <option value="name">Név szerint</option>
+              <option value="asc">Napidíj növekvő</option>
+              <option value="desc">Napidíj csökkenő</option>
 
             </select>
 
@@ -155,11 +145,39 @@
 
         </div>
 
-        <div class="mt-3">
-          <strong>
+        <!-- Kedvencek szűrése -->
+        <div class="mt-3 d-flex align-items-center gap-3 flex-wrap">
+
+          <button
+            type="button"
+            class="btn"
+            [class.btn-danger]="showFavoritesOnly()"
+            [class.btn-outline-danger]="!showFavoritesOnly()"
+            [attr.aria-pressed]="showFavoritesOnly()"
+            (click)="toggleFilter()">
+
+            @if (showFavoritesOnly()) {
+              Összes szakács
+            } @else {
+              ♥ Csak a kedvencek
+            }
+
+            ({{ favorites.favoriteCount() }})
+
+          </button>
+
+          <strong aria-live="polite">
             Találatok száma: {{ filteredChefs().length }}
           </strong>
+
         </div>
+
+        @if (favorites.storageError()) {
+          <div class="alert alert-warning mt-3 mb-0">
+            A kedvencek helyi tárolása nem sikerült.
+            Frissítéskor elveszhetnek.
+          </div>
+        }
 
       </div>
 
@@ -174,6 +192,22 @@
 
           <div class="card chef-card shadow-sm h-100">
 
+            <!-- Kedvenc gomb -->
+            <button
+              type="button"
+              class="favorite-button"
+              [class.marked]="favorites.isFavorite(chef.id)"
+              [attr.aria-pressed]="favorites.isFavorite(chef.id)"
+              [attr.aria-label]="chef.name + ' kedvencnek jelölése'"
+              [title]="favorites.isFavorite(chef.id)
+                ? 'Eltávolítás a kedvencekből'
+                : 'Kedvencekhez adás'"
+              (click)="favorites.toggleFavorite(chef.id)">
+
+              {{ favorites.isFavorite(chef.id) ? '♥' : '♡' }}
+
+            </button>
+
             <img
               [src]="chef.image"
               [alt]="chef.name"
@@ -187,36 +221,43 @@
               </h4>
 
               <div class="mb-3">
+
                 <span class="badge bg-success">
                   {{ chef.cuisine }}
                 </span>
+
               </div>
 
               <p class="card-text text-secondary">
                 {{ chef.description }}
               </p>
 
+              <!-- Árak -->
               <div class="price-info mt-auto">
 
                 <div class="d-flex justify-content-between mb-2">
+
                   <span>Alapdíj</span>
 
                   <strong>
                     {{ chef.base_fee | number:'1.0-2' }} egység
                   </strong>
+
                 </div>
 
                 <div class="d-flex justify-content-between">
+
                   <span>Napidíj</span>
 
                   <strong>
                     {{ chef.daily_rate | number:'1.0-2' }} egység
                   </strong>
+
                 </div>
 
               </div>
 
-              <!-- Bérlés gomb -->
+              <!-- Bérlés -->
               @if (selectedChef()?.id !== chef.id) {
 
                 <button
@@ -407,7 +448,15 @@
 
           <div class="alert alert-info text-center">
 
-            @if (chefs().length === 0) {
+            @if (
+              showFavoritesOnly() &&
+              favorites.favoriteCount() === 0
+            ) {
+
+              Még nincs kedvenc szakácsod.
+              A szív gombbal jelölhetsz meg szakácsokat.
+
+            } @else if (chefs().length === 0) {
 
               Jelenleg nincs elérhető szakács.
 

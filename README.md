@@ -1,13 +1,13 @@
-# ChefRent IV.
+# ChefRent V.
 
 Készítette: Farkas Tamás
 
-A ChefRent egy szakácsbérléssel foglalkozó Angular alkalmazás.
-A szakácsok között lehet keresni, konyhatípus alapján szűrni,
-valamint név és napidíj szerint rendezni.
+A ChefRent egy Angularban készült szakácsbérlő alkalmazás.
+A szakácsok között lehet keresni, szűrni és rendezni,
+valamint kedvencnek jelölni őket.
 
-A kiválasztott szakácsot megadott számú napra lehet lefoglalni.
-A program automatikusan kiszámolja a fizetendő összeget.
+A foglalások menthetők, módosíthatók, törölhetők és
+CSV fájlba is exportálhatók.
 
 ## Felhasznált technológiák
 
@@ -17,17 +17,17 @@ A program automatikusan kiszámolja a fizetendő összeget.
 - Bootstrap 5
 - Firebase Realtime Database
 - Firebase Authentication
+- localStorage
 
-## Telepítés és indítás
+## Telepítés
 
-A projekt letöltése után a projekt könyvtárában futtatni kell
-az alábbi parancsot.
+A projekt könyvtárában futtassuk az alábbi parancsot.
 
 ```bash
 npm install
 ```
 
-Az alkalmazás indítása:
+## Indítás
 
 ```bash
 npx ng serve -o
@@ -45,17 +45,22 @@ http://localhost:4200
 - Keresés név alapján
 - Szűrés konyhatípus szerint
 - Rendezés név és napidíj alapján
+- Kedvencek hozzáadása és eltávolítása
+- Csak a kedvenc szakácsok megjelenítése
 - Új foglalás létrehozása
 - Bérleti díj kiszámítása
 
 ### Foglalásaim
 
-- Mentett foglalások megtekintése
-- Foglalások módosítása
-- Foglalások törlése
+- Foglalások listázása
+- Keresés szakács és foglaló neve alapján
+- Szűrés állapot szerint
+- Foglalások szerkesztése és törlése
 - Foglalások megerősítése és lemondása
 - Lemondott foglalások visszaállítása
-- Szűrés állapot alapján
+- Találatok számának és összértékének megjelenítése
+- Aktív foglalások összértékének kiszámítása
+- CSV export
 
 ### Statisztikák
 
@@ -64,7 +69,52 @@ http://localhost:4200
 - Lemondott foglalások száma
 - Várható bevétel
 
-A lemondott foglalások nem számítanak bele a várható bevételbe.
+## Kedvencek
+
+A szakácsok fényképén található szív gombbal lehet
+kedvencnek jelölni egy szakácsot.
+
+Ismételt kattintással a jelölés visszavonható.
+
+A kedvenceket a böngésző localStorage tárolójában
+mentem el, így az oldal frissítése után is megmaradnak.
+
+## CSV export
+
+A foglalások két külön fájlba exportálhatók.
+
+- chefrent-foglalasok.csv
+- chefrent-aktiv-foglalasok.csv
+
+Az első fájl az aktuális keresésnek és szűrésnek megfelelő
+foglalásokat tartalmazza.
+
+A második fájl ezek közül csak az aktív foglalásokat
+tartalmazza.
+
+A fájlok UTF-8 kódolással és pontosvesszős elválasztással
+készülnek.
+
+## Adatbázis
+
+A szakácsok adatai a feladathoz biztosított Firebase
+adatbázisból érkeznek.
+
+A foglalásokat saját Firebase Realtime Database
+adatbázisban tárolom.
+
+A felhasználók azonosítása névtelen bejelentkezéssel történik.
+
+A Firebase konfiguráció helye:
+
+src/app/firebase.config.ts
+
+Saját Firebase projekt használata esetén engedélyezni kell
+az Anonymous bejelentkezést, létre kell hozni a Realtime
+Database adatbázist, majd be kell állítani a konfigurációt.
+
+Az adatbázis jogosultságait felhasználónként kell beállítani,
+hogy mindenki csak a saját foglalásaihoz férjen hozzá.
 
 ## Útvonalak
 
@@ -75,58 +125,24 @@ A lemondott foglalások nem számítanak bele a várható bevételbe.
 | /bookings/:id | Foglalás szerkesztése |
 | /dashboard | Statisztikák |
 
-## Adatbázis
-
-A szakácsok adatai a feladathoz biztosított Firebase
-adatbázisból érkeznek.
-
-A foglalások tárolásához saját Firebase Realtime Database
-adatbázist használok.
-
-A felhasználók azonosítása névtelen bejelentkezéssel történik,
-így minden felhasználó a saját foglalásait kezelheti.
-
-A Firebase beállításai az alábbi fájlban találhatók:
-
-src/app/firebase.config.ts
-
-Saját Firebase projekt használata esetén létre kell hozni
-egy Realtime Database adatbázist, engedélyezni kell az
-Anonymous bejelentkezést, majd meg kell adni a saját
-webalkalmazás Firebase konfigurációját.
-
-Az adatbázis jogosultságait úgy kell beállítani, hogy minden
-felhasználó csak a saját bookings/uid útvonalát olvashassa
-és módosíthassa.
-
 ## Űrlapok ellenőrzése
 
-A foglalási és szerkesztési űrlapok Reactive Forms
-használatával készültek.
-
 - A név megadása kötelező.
-- A név legalább 2 karakter hosszú legyen.
-- A bérlés időtartama minimum 1 nap.
-- A bérlés időtartama maximum 30 nap.
+- A név legalább 2 karakter legyen.
+- A bérlés minimum 1 és maximum 30 nap lehet.
 - Csak egész szám adható meg.
-
-A teljes bérleti díj kiszámítása:
-
-Alapdíj + (napidíj × napok száma)
 
 ## Kipróbálás
 
-Válasszunk ki egy szakácsot, majd adjunk meg egy tesztnevet
-és a bérlés időtartamát.
+Jelöljünk meg néhány szakácsot kedvencnek, majd
+frissítsük az oldalt.
 
-Mentés után a Foglalásaim menüpontban megtekinthető és
-módosítható a foglalás.
+Hozzunk létre több foglalást, majd az egyiket mondjuk le.
 
-Érdemes kipróbálni a 0, 1, 30 és 31 napos időtartamokat,
-valamint az üres névmezőt is.
+A kereső és az állapotszűrő használatával ellenőrizhető,
+hogyan változik a találatok száma és összértéke.
 
-A Statisztikák oldalon ellenőrizhető, hogyan változnak
-az összesített adatok egy foglalás lemondása után.
+A CSV export gombokkal letölthetők a szűrt adatok.
 
 ## Fordítás
 

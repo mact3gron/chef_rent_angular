@@ -11,6 +11,8 @@
   padding: 24px;
 }
 
+/* Statisztikák */
+
 .stat-card {
   background-color: white;
   transition: transform 0.2s ease;
@@ -46,19 +48,59 @@
   color: #806000;
 }
 
+/* Keresés és szűrés */
+
 .form-label {
   font-weight: 600;
 }
 
+.form-control,
 .form-select {
   min-height: 45px;
   border-radius: 8px;
 }
 
+.form-control:focus,
 .form-select:focus {
   border-color: #198754;
   box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.15);
 }
+
+/* Találatok összesítése */
+
+.results {
+  background-color: #f5f6f8;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.result-title {
+  color: #495057;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.result-value {
+  font-size: 24px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+/* CSV export */
+
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.export-buttons .btn {
+  padding: 10px 20px;
+}
+
+/* Táblázat */
 
 .table {
   margin-bottom: 0;
@@ -86,6 +128,8 @@
   border-radius: 6px;
 }
 
+/* Műveletek */
+
 .action-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -105,9 +149,16 @@
   font-size: 13px;
 }
 
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .alert {
   border-radius: 10px;
 }
+
+/* Mobilnézet */
 
 @media (max-width: 768px) {
   .card-body {
@@ -129,5 +180,21 @@
 
   .action-buttons .btn {
     width: 100%;
+  }
+
+  .export-buttons {
+    flex-direction: column;
+  }
+
+  .export-buttons .btn {
+    width: 100%;
+  }
+
+  .result-value {
+    font-size: 20px;
+  }
+
+  .results {
+    padding: 15px;
   }
 }

@@ -6,7 +6,9 @@
 
   <!-- Sikeres művelet -->
   @if (successMessage()) {
+
     <div class="alert alert-success alert-dismissible">
+
       {{ successMessage() }}
 
       <button
@@ -15,34 +17,43 @@
         aria-label="Bezárás"
         (click)="successMessage.set('')">
       </button>
+
     </div>
+
   }
 
   <!-- Hibaüzenet -->
   @if (errorMessage()) {
+
     <div class="alert alert-danger">
       {{ errorMessage() }}
     </div>
+
   }
 
+  <!-- Betöltés -->
   @if (loading()) {
 
     <div class="text-center py-5">
+
       <div class="spinner-border text-success" role="status">
         <span class="visually-hidden">Betöltés...</span>
       </div>
 
       <p class="mt-3">Foglalások betöltése...</p>
+
     </div>
 
   } @else if (error()) {
 
     <div class="text-center">
+
       <button
         class="btn btn-danger"
         (click)="loadBookings()">
         Újrapróbálkozás
       </button>
+
     </div>
 
   } @else {
@@ -50,7 +61,9 @@
     <!-- Statisztikák -->
     <div class="row g-3 mb-4">
 
+      <!-- Összes foglalás -->
       <div class="col-12 col-sm-6 col-lg-3">
+
         <div class="card stat-card total-card shadow-sm">
           <div class="card-body text-center">
 
@@ -64,9 +77,12 @@
 
           </div>
         </div>
+
       </div>
 
+      <!-- Függőben -->
       <div class="col-12 col-sm-6 col-lg-3">
+
         <div class="card stat-card pending-card shadow-sm">
           <div class="card-body text-center">
 
@@ -80,9 +96,12 @@
 
           </div>
         </div>
+
       </div>
 
+      <!-- Megerősítve -->
       <div class="col-12 col-sm-6 col-lg-3">
+
         <div class="card stat-card confirmed-card shadow-sm">
           <div class="card-body text-center">
 
@@ -96,9 +115,12 @@
 
           </div>
         </div>
+
       </div>
 
+      <!-- Lemondva -->
       <div class="col-12 col-sm-6 col-lg-3">
+
         <div class="card stat-card cancelled-card shadow-sm">
           <div class="card-body text-center">
 
@@ -112,21 +134,9 @@
 
           </div>
         </div>
-      </div>
-
-    </div>
-
-    <!-- Összesített érték -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body text-center">
-
-        <h5>Aktív foglalások összesített értéke</h5>
-
-        <h3 class="text-success fw-bold mb-0">
-          {{ totalRevenue() | number:'1.0-2' }} egység
-        </h3>
 
       </div>
+
     </div>
 
     <!-- Foglalások kezelése -->
@@ -138,9 +148,28 @@
 
       <div class="card-body">
 
-        <!-- Szűrés -->
+        <!-- Keresés és szűrés -->
         <div class="row g-3 align-items-end mb-4">
 
+          <!-- Keresés név alapján -->
+          <div class="col-12 col-md-4">
+
+            <label for="bookingSearch" class="form-label">
+              Szakács vagy foglaló neve
+            </label>
+
+            <input
+              type="search"
+              id="bookingSearch"
+              class="form-control"
+              placeholder="Keresés név alapján..."
+              [value]="searchText()"
+              (input)="searchText.set(search.value)"
+              #search>
+
+          </div>
+
+          <!-- Állapotszűrő -->
           <div class="col-12 col-md-4">
 
             <label for="statusFilter" class="form-label">
@@ -155,7 +184,11 @@
               #statusFilter>
 
               <option value="all">
-                Összes foglalás
+                Összes állapot
+              </option>
+
+              <option value="active">
+                Aktív
               </option>
 
               <option value="pending">
@@ -174,28 +207,98 @@
 
           </div>
 
-          <div class="col-12 col-md-3">
+          <!-- Szűrők törlése -->
+          <div class="col-12 col-md-2">
+
             <button
               class="btn btn-outline-secondary w-100"
               (click)="resetFilter()">
-              Szűrő törlése
+              Szűrők törlése
             </button>
+
           </div>
 
-          <div class="col-12 col-md-3">
+          <!-- Frissítés -->
+          <div class="col-12 col-md-2">
+
             <button
               class="btn btn-success w-100"
               [disabled]="saving()"
               (click)="loadBookings()">
               Frissítés
             </button>
+
           </div>
 
-          <div class="col-12 col-md-2 text-center">
-            <strong>
-              Találatok: {{ filteredBookings().length }}
-            </strong>
+        </div>
+
+        <!-- Szűrt találatok összesítése -->
+        <div class="results mb-4" aria-live="polite">
+
+          <div class="row g-3 text-center">
+
+            <div class="col-12 col-md-4">
+
+              <div class="result-title">
+                Találatok száma
+              </div>
+
+              <div class="result-value text-primary">
+                {{ bookingCount() }} db
+              </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+              <div class="result-title">
+                Találatok összértéke
+              </div>
+
+              <div class="result-value">
+                {{ bookingTotal() | number:'1.0-2' }} egység
+              </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+              <div class="result-title">
+                Aktív találatok értéke
+              </div>
+
+              <div class="result-value text-success">
+                {{ activeTotal() | number:'1.0-2' }} egység
+              </div>
+
+            </div>
+
           </div>
+
+        </div>
+
+        <!-- CSV export -->
+        <div class="export-buttons mb-4">
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="bookingCount() === 0"
+            (click)="exportCsv()">
+
+            CSV export - Összes találat
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-success"
+            [disabled]="activeResults().length === 0"
+            (click)="exportCsv(true)">
+
+            CSV export - Aktív foglalások
+
+          </button>
 
         </div>
 
@@ -205,6 +308,7 @@
           <table class="table table-striped table-hover align-middle">
 
             <thead class="table-dark">
+
               <tr>
                 <th>#</th>
                 <th>Szakács neve</th>
@@ -215,6 +319,7 @@
                 <th>Foglalás dátuma</th>
                 <th>Műveletek</th>
               </tr>
+
             </thead>
 
             <tbody>
@@ -245,7 +350,9 @@
                     {{ booking.totalPrice | number:'1.0-2' }} egység
                   </td>
 
+                  <!-- Állapot -->
                   <td>
+
                     <span
                       class="badge"
                       [class.bg-warning]="
@@ -266,23 +373,27 @@
                       {{ getStatusText(booking.status) }}
 
                     </span>
+
                   </td>
 
                   <td>
                     {{ booking.createdAt | date:'yyyy.MM.dd. HH:mm' }}
                   </td>
 
+                  <!-- Műveletek -->
                   <td>
 
                     <div class="action-buttons">
 
                       <!-- Szerkesztés -->
                       @if (booking.id && !saving()) {
+
                         <a
                           class="btn btn-primary btn-sm"
                           [routerLink]="['/bookings', booking.id]">
                           Szerkesztés
                         </a>
+
                       }
 
                       <!-- Megerősítés -->
@@ -341,6 +452,7 @@
               } @empty {
 
                 <tr>
+
                   <td colspan="8" class="text-center py-5">
 
                     @if (bookings().length === 0) {
@@ -349,19 +461,28 @@
                         Még nincs mentett foglalásod.
                       </p>
 
-                      <a routerLink="/chefs" class="btn btn-success">
+                      <a
+                        routerLink="/chefs"
+                        class="btn btn-success">
                         Szakácsok megtekintése
                       </a>
 
                     } @else {
 
                       <p class="fw-bold text-secondary">
-                        Nincs a szűrésnek megfelelő foglalás.
+                        Nincs a keresésnek megfelelő foglalás.
                       </p>
+
+                      <button
+                        class="btn btn-outline-secondary"
+                        (click)="resetFilter()">
+                        Szűrők törlése
+                      </button>
 
                     }
 
                   </td>
+
                 </tr>
 
               }

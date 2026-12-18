@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 import { ChefService } from '../services/chef.service';
 import { BookingService } from '../services/booking.service';
+import { FavoritesService } from '../services/favorites.service';
 import { Chef } from '../models/chef';
 import { Booking } from '../booking';
 
@@ -24,6 +25,10 @@ export class ChefsComponent {
   private chefService = inject(ChefService);
   private bookingService = inject(BookingService);
   private fb = inject(FormBuilder);
+
+  // Kedvencek
+  readonly favorites = inject(FavoritesService);
+  readonly showFavoritesOnly = signal(false);
 
   // Szakácsok
   chefs = signal<Chef[]>([]);
@@ -101,6 +106,11 @@ export class ChefsComponent {
     });
   }
 
+  // Kedvencek szűrésének kapcsolása
+  toggleFilter() {
+    this.showFavoritesOnly.update(value => !value);
+  }
+
   // Konyhatípusok összegyűjtése
   cuisines = computed(() => {
     const cuisines = this.chefs().map(chef => chef.cuisine);
@@ -117,7 +127,9 @@ export class ChefsComponent {
 
     const result = this.chefs().filter(chef =>
       chef.name.toLowerCase().includes(text) &&
-      (cuisine === 'all' || chef.cuisine === cuisine)
+      (cuisine === 'all' || chef.cuisine === cuisine) &&
+      (!this.showFavoritesOnly() ||
+        this.favorites.isFavorite(chef.id))
     );
 
     switch (this.sortOrder()) {
@@ -141,6 +153,7 @@ export class ChefsComponent {
     this.searchText.set('');
     this.selectedCuisine.set('all');
     this.sortOrder.set('name');
+    this.showFavoritesOnly.set(false);
   }
 
   // Szakács kiválasztása

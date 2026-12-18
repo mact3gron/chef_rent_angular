@@ -19,8 +19,11 @@ export class BookingsComponent {
   saving = signal(false);
   error = signal(false);
 
+  // Keresés és szűrés
+  searchText = signal('');
   selectedStatus = signal('all');
 
+  // Visszajelzések
   successMessage = signal('');
   errorMessage = signal('');
 
@@ -43,6 +46,7 @@ export class BookingsComponent {
       );
 
       this.bookings.set(data);
+
     } catch (error) {
       console.error('Betöltési hiba:', error);
       this.error.set(true);
@@ -52,21 +56,58 @@ export class BookingsComponent {
     }
   }
 
-  // Szűrés állapot alapján
+  // Keresés név és állapot alapján
   filteredBookings = computed(() => {
-    const status = this.selectedStatus();
+    const text = this.searchText().trim().toLowerCase();
+    const filter = this.selectedStatus();
 
-    if (status === 'all') {
-      return this.bookings();
-    }
+    return this.bookings().filter(booking => {
+      const status = booking.status ?? 'pending';
 
-    return this.bookings().filter(
-      booking => (booking.status ?? 'pending') === status
+      const matchesName =
+        booking.chefName.toLowerCase().includes(text) ||
+        (booking.customerName ?? '').toLowerCase().includes(text);
+
+      const matchesStatus =
+        filter === 'all' ||
+        filter === status ||
+        (filter === 'active' && status !== 'cancelled');
+
+      return matchesName && matchesStatus;
+    });
+  });
+
+  // Szűrt aktív foglalások
+  activeResults = computed(() => {
+    return this.filteredBookings().filter(
+      booking => booking.status !== 'cancelled'
     );
   });
 
-  // Szűrő törlése
+  // Szűrt foglalások darabszáma
+  bookingCount = computed(() => {
+    return this.filteredBookings().length;
+  });
+
+  // Szűrt foglalások összértéke
+  bookingTotal = computed(() => {
+    return this.filteredBookings().reduce(
+      (sum, booking) => sum + Number(booking.totalPrice ?? 0),
+      0
+    );
+  });
+
+  // Aktív foglalások összértéke
+  activeTotal = computed(() => {
+    return this.activeResults().reduce(
+      (sum, booking) => sum + Number(booking.totalPrice ?? 0),
+      0
+    );
+  });
+
+  // Szűrők törlése
   resetFilter() {
+    this.searchText.set('');
     this.selectedStatus.set('all');
   }
 
@@ -94,13 +135,6 @@ export class BookingsComponent {
     return this.bookings().filter(
       booking => booking.status === 'cancelled'
     ).length;
-  });
-
-  // Aktív foglalások értéke
-  totalRevenue = computed(() => {
-    return this.bookings()
-      .filter(booking => booking.status !== 'cancelled')
-      .reduce((sum, booking) => sum + booking.totalPrice, 0);
   });
 
   // Állapot magyarul
@@ -141,6 +175,7 @@ export class BookingsComponent {
       );
 
       this.successMessage.set('A foglalás állapota megváltozott.');
+
     } catch (error) {
       console.error('Módosítási hiba:', error);
       this.errorMessage.set('Az állapot módosítása sikertelen.');
@@ -175,11 +210,77 @@ export class BookingsComponent {
       );
 
       this.successMessage.set('A foglalás törölve lett.');
+
     } catch (error) {
       console.error('Törlési hiba:', error);
       this.errorMessage.set('A foglalás törlése sikertelen.');
     } finally {
       this.saving.set(false);
     }
+  }
+
+  // CSV mezők formázása
+  private csvCell(value: unknown): string {
+    let text = String(value ?? '');
+
+    // Képletként értelmezhető szövegek kezelése
+    if (/^\s*[=+@-]/.test(text)) {
+      text = "'" + text;
+    }
+
+    return '"' + text.replaceAll('"', '""') + '"';
+  }
+
+  // CSV export
+  exportCsv(activeOnly = false) {
+    const items = activeOnly
+      ? this.activeResults()
+      : this.filteredBookings();
+
+    if (items.length === 0) {
+      return;
+    }
+
+    const header = [
+      'Szakács neve',
+      'Foglaló neve',
+      'Állapot',
+      'Napok',
+      'Összeg',
+      'Foglalás dátuma'
+    ];
+
+    const rows = items.map(booking => [
+      booking.chefName,
+      booking.customerName ?? '',
+      this.getStatusText(booking.status),
+      booking.days,
+      booking.totalPrice,
+      booking.createdAt
+    ]);
+
+    const csv = [header, ...rows]
+      .map(row =>
+        row.map(value => this.csvCell(value)).join(';')
+      )
+      .join('\r\n');
+
+    const blob = new Blob(
+      ['\uFEFF', csv],
+      { type: 'text/csv;charset=utf-8' }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+
+    link.download = activeOnly
+      ? 'chefrent-aktiv-foglalasok.csv'
+      : 'chefrent-foglalasok.csv';
+
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }

@@ -13,6 +13,7 @@
 }
 
 .chef-card {
+  position: relative;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -59,11 +60,48 @@
   box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.15);
 }
 
+/* Kedvenc gomb */
+
+.favorite-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background-color: white;
+  color: #b51e39;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.favorite-button:hover {
+  transform: scale(1.1);
+}
+
+.favorite-button.marked {
+  background-color: #bb2341;
+  color: white;
+}
+
+.favorite-button:focus-visible {
+  outline: 3px solid #0d6efd;
+  outline-offset: 3px;
+}
+
+/* Árak */
+
 .price-info {
   background-color: #f5f6f8;
   border-radius: 10px;
   padding: 15px;
 }
+
+/* Foglalási űrlap */
 
 .booking-box {
   background-color: #f8f9fa;
@@ -100,6 +138,8 @@
   font-size: 14px;
 }
 
+/* Mobilnézet */
+
 @media (max-width: 768px) {
   .chef-image {
     height: 220px;
@@ -115,5 +155,11 @@
 
   .card-title {
     font-size: 22px;
+  }
+
+  .favorite-button {
+    width: 42px;
+    height: 42px;
+    font-size: 27px;
   }
 }
